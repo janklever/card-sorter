@@ -54,7 +54,7 @@
         text-align: center;
         text-decoration: underline;
         font-weight: 500;
-        font-family: "Inter";
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
         background: transparent;
         box-sizing: border-box;
         width: calc(var(--card-width) + var(--spacing)*2);

@@ -6,17 +6,22 @@ getCardSortingClusters <- function(datasets){
   
   # getting all cards from all datasets
   cards <- c()
-  for(i in 1:length(datasets)){
+  for(i in seq_along(datasets)){
     ds <- datasets[[i]]
     if(!is.null(ds$file)){
-      datasets[[i]]$data = read.csv(file=ds$file, header = T, sep = ",");
+      # desde o R 4.0, read.csv não converte texto em factor por padrão,
+      # então levels() voltava NULL e nenhum cartão era encontrado
+      datasets[[i]]$data = read.csv(
+        file = ds$file, header = TRUE, sep = ",",
+        stringsAsFactors = FALSE, check.names = FALSE, encoding = "UTF-8"
+      )
       for(v in datasets[[i]]$data){
-        cards = c(cards, levels(v));
+        cards = c(cards, trimws(as.character(v)))
       }
     }
   }
   # getting unique cards and ignore empty cells
-  cards = unique(cards[cards != ""])
+  cards = unique(cards[!is.na(cards) & cards != ""])
   columns <- c("Name", "Cluster", cards)
   
   # creating "transaction" structure
@@ -29,8 +34,9 @@ getCardSortingClusters <- function(datasets){
   # transform data into the structure
   for(ds in datasets){
     # each ds$data is a cluster
-    for(i in 1:length(ds$data)){
-      v = ds$data[[i]]
+    for(i in seq_along(ds$data)){
+      v = trimws(as.character(ds$data[[i]]))
+      v = v[!is.na(v) & v != ""]
       # test to see if variables vector matches mapped columns
       # first two columns are reserved to identifying cluster name
       row <- columns %in% v
@@ -40,13 +46,13 @@ getCardSortingClusters <- function(datasets){
       indexRow <- columns
       indexRow[1] = ds$name
       indexRow[2] = colnames(ds$data)[i]
-      for(i in 1:length(cards)){
-        card <- cards[[i]]
+      for(j in seq_along(cards)){
+        card <- cards[[j]]
         # get index of card inside this cluster vector
         cardIndex <- match(c(card),v)
         # map card index to a 0 ~ 1 position based on v length
         index <- cardIndex / length(v)
-        indexRow[i+2] = index
+        indexRow[j+2] = index
       }
       
       # transform variable's rows into columns
@@ -77,9 +83,9 @@ getCardSortingClusters <- function(datasets){
   colnames(conf_matrix) = measure_names
   rownames(conf_matrix) = measure_names
   
-  for(i in 1:length(measure_names)){
+  for(i in seq_along(measure_names)){
     first = measure_names[[i]]
-    for (j in 1:length(measure_names)){
+    for (j in seq_along(measure_names)){
       second = measure_names[[j]]
       if(first != second){
         # calculate "distance" between the two
@@ -93,7 +99,7 @@ getCardSortingClusters <- function(datasets){
         
         # calculate "confidence" of this pair association
         # it's the same as calculating confidence for A THEN B and B THEN A, and then picking the smallest value
-        conf = bothCount / greaterCount
+        conf = if(greaterCount > 0) bothCount / greaterCount else 0
         conf_matrix[i,j] <- conf
         conf_matrix[j,i] <- conf
       }
@@ -131,7 +137,7 @@ getClusterTable <- function(hclust=NULL, k=2, index_df=NULL){
     # reorder cards base on their indexes
     if(!is.null(index_df)){
       # for each card, get their mode inside indexes dataframe
-      for(i in 1:length(cards)){
+      for(i in seq_along(cards)){
         card <- cards[i]
         # get non-NA values from indexes dataframe
         indexes <- index_df[card][!is.na(index_df[card])]

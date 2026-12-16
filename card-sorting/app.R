@@ -123,4 +123,6 @@ server <- function(input, output) {
 }
 
 # Run the application
-runApp(shinyApp(ui = ui, server = server), host = "0.0.0.0")
+# O app.R precisa terminar com shinyApp() para funcionar no shinyapps.io.
+# Para rodar localmente: shiny::runApp("card-sorting", host = "0.0.0.0")
+shinyApp(ui = ui, server = server)

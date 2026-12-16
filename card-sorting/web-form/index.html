@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 
 <head>
-    <title></title>
+    <title>Open Card Sorter</title>
     <meta charset="utf-8" />
     <link rel="stylesheet" type="text/css" href="css/main.css">
-    <meta name="viewport" content="width=device-width, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 
 <body>
-    <div id="app" :class="['app', dragging ? 'dragging' : '' ]" :tabindex="alert.open ? -1 : false">
+    <div id="app" :class="['app', dragging ? 'dragging' : '' ]">
         <app-modal v-if="alert.open" :alert="alert" @close="closeAlert" @refresh="refresh"></app-modal>
         <app-intro v-if="!started" :loading="loading" :authenticated="authenticated" @connect="connect"></app-intro>
         <app-ending v-else-if="completed" :authenticated="authenticated"></app-ending>
@@ -17,10 +17,10 @@
             <header class="app-header">
                 <h1 class="app-header__logo" v-for="t in texts.appTitle" v-html="t"></h1>
                 <aside class="app-header__actions">
-                    <button class="btn-secondary" @click="alertSteps">
+                    <button type="button" class="btn-secondary" @click="alertSteps">
                         <span v-for="t in texts.infoButton" v-html="t"></span>
                     </button>
-                    <button :class="[ 'btn-primary', !finishedSteps ? 'btn-primary--disabled' : '' ]" :disabled="loading" class="btn-primary" @click="finish">
+                    <button type="button" :class="[ 'btn-primary', !finishedSteps ? 'btn-primary--disabled' : '' ]" :disabled="loading" :aria-busy="loading ? 'true' : 'false'" @click="finish">
                         <span v-for="t in texts.finishButton" v-html="t"></span>
                     </button>
                 </aside>
@@ -28,7 +28,7 @@
             <section class="app-body">
                 <aside class="app-sidebar">
                     <h2 class="app-sidebar__title" v-for="t in texts.sidebarTitle" v-html="t"></h2>
-                    <p class="app-sidebar__subtitle" v-html="groupedCardsCounter"></p>
+                    <p class="app-sidebar__subtitle" aria-live="polite" v-html="groupedCardsCounter"></p>
                     <vddl-list
                         class=""
                         :list="stack"
@@ -73,7 +73,7 @@
                 <main class="app-main">
 
                     <header class="app-stepper">
-                        <article :class="{'app-step': true, 'animate': animateStep}" @animationend="animateStep = false">
+                        <article :class="{'app-step': true, 'animate': animateStep}" aria-live="polite" @animationend="animateStep = false">
                             <template v-for="step in activeSteps">
                                 <h2 class="app-step__title" v-for="t in step.title" v-html="t"></h2>
                                 <div class="app-step__text">
@@ -110,17 +110,19 @@
                                     class="card-group__handle">
                                     <img
                                     class=""
-                                    src="img/handle.svg" alt="Handle" />
+                                    src="img/handle.svg" alt="Arrastar grupo" />
                                 </vddl-handle>
                                 <input
                                     v-if="group.list.length"
                                     class="card-group__title"
                                     type="text"
                                     :name="`title-${group.id}`"
-                                    @click="$event.target.focus(); $event.target.setSelectionRange(0, $event.target.value.length)"
+                                    @focus="$event.target.select()"
                                     @keyup.enter="$event.target.blur()"
                                     v-model="group.title"
-                                    :placeholder="texts.cardGroupTitlePlaceholder[0]" />
+                                    :placeholder="texts.cardGroupTitlePlaceholder[0]"
+                                    :aria-label="texts.cardGroupTitlePlaceholder[0]"
+                                    maxlength="80" />
                                 <hr
                                     v-if="group.list.length"
                                     class="card-group__hr" />
@@ -166,9 +168,11 @@
                                 </footer>
                                 <button
                                     v-if="group.list.length"
+                                    type="button"
                                     @click="deleteGroup(group, index)"
-                                    class="btn-icon card-group__close">
-                                    <img src="img/close-btn.svg" alt="Delete group" />
+                                    class="btn-icon card-group__close"
+                                    :aria-label="texts.deleteGroupLabel[0] + (group.title ? ': ' + group.title : '')">
+                                    <img src="img/close-btn.svg" alt="" />
                                 </button>
                             </vddl-nodrag>
                         </vddl-draggable>
@@ -180,15 +184,16 @@
     </div>
 
     <!-- Load scripts -->
-    <script type="text/javascript" src="js/vue.js"></script>
-    <script type="text/javascript" src="js/vddl.js"></script>
-    <script type="text/javascript" src="js/texts/texts.js"></script>
-    <script type="text/javascript" src="js/components/app-intro.js"></script>
-    <script type="text/javascript" src="js/components/app-ending.js"></script>
-    <script type="text/javascript" src="js/components/app-card.js"></script>
-    <script type="text/javascript" src="js/components/app-modal.js"></script>
-    <script type="text/javascript" src="js/components/app.js"></script>
-    <script type="text/javascript" src="js/DragDropTouch.js"></script>
+    <script src="js/vue.js"></script>
+    <script src="js/vddl.js"></script>
+    <script src="js/texts/texts.js"></script>
+    <script src="js/utils/helpers.js"></script>
+    <script src="js/components/app-intro.js"></script>
+    <script src="js/components/app-ending.js"></script>
+    <script src="js/components/app-card.js"></script>
+    <script src="js/components/app-modal.js"></script>
+    <script src="js/components/app.js"></script>
+    <script src="js/DragDropTouch.js"></script>
 </body>
 
 </html>

@@ -1,4 +1,4 @@
-# set your project folder
+# Rode a partir da pasta card-sorting (setwd("caminho/para/card-sorting"))
 
 # load clustering function
 source("cluster-card-sorting.R")
@@ -16,7 +16,7 @@ clusters <- getCardSortingClusters(datasets)
 getClustersPlot(clusters$hclust, k=2)
 
 # plot clusters table
-table <- getClusterTable(hclust=clusters$hclust, k=median_clusters, index_df=clusters$index_df)
+table <- getClusterTable(hclust=clusters$hclust, k=clusters$median_clusters, index_df=clusters$index_df)
 View(table)
 
 # plot confidence table

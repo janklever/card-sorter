@@ -7,4 +7,18 @@
 @import "components/app-card.css";
 @import "components/app-modal.css";
 @import "components/intro.css";
-@import "components/google-btn.css";
+
+/* foco visível para navegação por teclado */
+:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* respeita a preferência por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

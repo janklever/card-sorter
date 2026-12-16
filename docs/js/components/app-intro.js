@@ -1,7 +1,4 @@
 Vue.component('app-intro', {
-    data: () => {
-        return {}
-    },
     props: {
         loading: {
             default: false,
@@ -11,15 +8,12 @@ Vue.component('app-intro', {
         },
         texts: {
             type: Object,
-            default: window.texts
+            default: function () { return window.texts; }
         }
     },
     methods: {
-        userNameText: function(text){
-            let name = this.authenticated && this.authenticated.userName ? this.authenticated.userName.split(" ")[0] : "";
-            return text
-                .replace("%userNameComma", `${name ? ", " : ""}${name}`)
-                .replace("%userName", name);
+        userNameText: function (text) {
+            return window.helpers.userNameText(text, this.authenticated);
         },
     },
     template: `
@@ -29,14 +23,20 @@ Vue.component('app-intro', {
                 <p v-for="t in texts.introText" v-html="t"></p>
             </header>
             <footer class="intro__footer">
-                <p v-for="t in texts.introPreAuth" v-html="t"></p>
+                <p v-for="t in texts.introPreAuth" v-html="t" id="intro-name-label"></p>
                 <form class="intro__form" name="authentication" @submit.prevent="$emit('connect')">
                     <div class="input">
-                        <input :placeholder="texts.nameInputPlaceholder" v-model="authenticated.userName" required />
+                        <input
+                            :placeholder="texts.nameInputPlaceholder[0]"
+                            aria-labelledby="intro-name-label"
+                            autocomplete="given-name"
+                            maxlength="80"
+                            v-model.trim="authenticated.userName"
+                            required />
                         <span class="focus"></span>
                     </div>
-                    <button :disabled="!authenticated.userName || loading" class="btn-primary" type="submit">
-                        <span v-for="t in texts.start" v-html="t"></span>
+                    <button :disabled="!authenticated.userName || loading" :aria-busy="loading ? 'true' : 'false'" class="btn-primary" type="submit">
+                        <span v-for="t in (loading ? texts.loading : texts.start)" v-html="t"></span>
                     </button>
                 </form>
             </footer>

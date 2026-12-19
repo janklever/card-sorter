@@ -6,7 +6,7 @@ Ferramentas para card sorting aberto: um formulário web onde a pessoa participa
 
 | Pasta | O que tem |
 | --- | --- |
-| `docs/` | Formulário web (Vue 2 + vddl, sem etapa de build). Fonte principal. |
+| `docs/` | Formulário web (Vue 3 + SortableJS, sem etapa de build). Fonte principal. |
 | `docs/gscript.gs` | Apps Script que lê os cartões e grava as respostas na planilha. |
 | `card-sorting/web-form/` | Cópia espelhada de `docs/`, usada pelo link da página inicial. |
 | `card-sorting/*.R` | Análise: clusterização hierárquica e matriz de confiança (app Shiny em `app.R`). |
@@ -25,6 +25,13 @@ Ferramentas para card sorting aberto: um formulário web onde a pessoa participa
    `https://<seu-usuario>.github.io/card-sorter/?gs=<ID_DA_IMPLANTACAO>`
 
 Sempre que alterar o Apps Script, publique uma **nova versão** da implantação para a mudança valer.
+
+## Como o formulário funciona
+
+- `js/vendor/`: Vue 3 e SortableJS, versões fixas copiadas do npm (`vue/dist/vue.global.prod.js` e `sortablejs/Sortable.min.js`). Para atualizar, troque os arquivos e rode o teste.
+- `js/directives/sortable.js`: diretiva `v-sortable`. Ao soltar um cartão, ela devolve o elemento ao lugar e o app muda os dados; quem redesenha a tela é sempre o Vue.
+- `js/components/`: componentes registrados em `window.AppComponents` e montados em `app.js`.
+- `js/texts/texts.js`: todos os textos da interface.
 
 ## Rodar localmente
 

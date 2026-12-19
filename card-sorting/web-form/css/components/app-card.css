@@ -15,8 +15,7 @@
     display: flex;
     position: relative;
 }
-.vddl-draggable:last-child > .app-card,
-.vddl-draggable:last-child.app-card { margin-bottom: 0; }
+.sortable-card:last-child > .app-card { margin-bottom: 0; }
 .app-card:hover { background-color: var(--color-background); }
 
 .app-card

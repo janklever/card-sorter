@@ -19,6 +19,7 @@ var texts = {
     cardBottomDivider: [`<strong>Fundo</strong>: menos relevante`],
     cardGroupTitlePlaceholder: [`Dê um nome ao grupo`],
     deleteGroupLabel: [`Desfazer grupo`],
+    moveGroupLabel: [`Arraste para mover o grupo`],
     cardInfoLabel: [`Mais informações`],
 
     steps: [

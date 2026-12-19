@@ -2,6 +2,8 @@
  * Funções utilitárias compartilhadas pelos componentes.
  * Carregar antes dos componentes (ver index.html).
  */
+window.AppComponents = window.AppComponents || {};
+
 window.helpers = {
     /**
      * Escapa caracteres especiais de HTML.

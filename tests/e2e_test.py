@@ -50,7 +50,7 @@ def main():
         assert page.locator(".app-sidebar .app-card").count() == len(CARDS)
 
         for _ in CARDS:
-            page.drag_and_drop(".app-sidebar .vddl-draggable >> nth=0",
+            page.drag_and_drop(".app-sidebar .sortable-card >> nth=0",
                                ".drop-group .card-group__area >> nth=0", force=True)
             page.wait_for_timeout(150)
         titles = page.locator(".card-group__title")

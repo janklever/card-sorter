@@ -83,10 +83,14 @@ p { margin-bottom: calc(var(--spacing)*2); }
             overflow-x: auto;
             position: relative;
         }
-        .app-sidebar .vddl-list {
+        .app-sidebar__list {
             display: flex;
             align-items: flex-start;
             padding-top: 64px;
+        }
+        .app-sidebar .card-group__area {
+            display: flex;
+            align-items: flex-start;
         }
         .app-sidebar__title {
             position: fixed;
@@ -206,13 +210,11 @@ p { margin-bottom: calc(var(--spacing)*2); }
             .app-step__text p:last-child { margin: 0; }
 
 
-/* hide previous block */
-.vddl-dragging-source {
-    display: none !important;
+/* imagem do cartão enquanto é arrastado */
+.sortable-drag .app-card,
+.sortable-fallback .app-card {
+    transform: rotateZ(-5deg);
+    background: var(--color-background);
 }
-/* element being draggeg (fixed) */
-.vddl-dragging {
-    transform: rotateZ(-5deg) !important;
-    background: var(--color-background) !important;
-    /* margin-bottom: calc(var(--spacing)/2); */
-}
+.sortable-card { cursor: grab; }
+.sortable-chosen { cursor: grabbing; }

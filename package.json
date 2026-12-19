@@ -4,7 +4,7 @@
   "description": "Formulário de card sorting aberto com Google Sheets e análise em R",
   "scripts": {
     "start": "npx --yes serve docs",
-    "check": "for f in docs/js/components/*.js docs/js/utils/*.js docs/js/texts/*.js; do node --check \"$f\" || exit 1; done && diff -rq --exclude=Readme.md docs card-sorting/web-form",
+    "check": "for f in docs/js/components/*.js docs/js/directives/*.js docs/js/utils/*.js docs/js/texts/*.js; do node --check \"$f\" || exit 1; done && diff -rq --exclude=Readme.md docs card-sorting/web-form",
     "sync": "rm -rf card-sorting/web-form && cp -r docs card-sorting/web-form"
   }
 }

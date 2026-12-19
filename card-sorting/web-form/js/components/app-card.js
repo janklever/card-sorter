@@ -1,4 +1,5 @@
-Vue.component('app-card', {
+window.AppComponents["app-card"] = {
+    emits: ["alert"],
     props: {
         card: {
             type: Object,
@@ -25,4 +26,4 @@ Vue.component('app-card', {
             </button>
         </article>
     `,
-});
+};

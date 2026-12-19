@@ -1,4 +1,4 @@
-Vue.component('app-ending', {
+window.AppComponents["app-ending"] = {
     props: {
         authenticated: {
             default: false,
@@ -30,4 +30,4 @@ Vue.component('app-ending', {
             </footer>
         </main>
     `,
-});
+};

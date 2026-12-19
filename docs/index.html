@@ -9,7 +9,9 @@
 </head>
 
 <body>
-    <div id="app" :class="['app', dragging ? 'dragging' : '' ]">
+    <!-- No Vue 3 o próprio #app não é processado: as classes ficam no elemento de dentro -->
+    <div id="app">
+    <div :class="['app', dragging ? 'dragging' : '', draggingGroup ? 'dragging-group' : '']">
         <app-modal v-if="alert.open" :alert="alert" @close="closeAlert" @refresh="refresh"></app-modal>
         <app-intro v-if="!started" :loading="loading" :authenticated="authenticated" @connect="connect"></app-intro>
         <app-ending v-else-if="completed" :authenticated="authenticated"></app-ending>
@@ -29,52 +31,22 @@
                 <aside class="app-sidebar">
                     <h2 class="app-sidebar__title" v-for="t in texts.sidebarTitle" v-html="t"></h2>
                     <p class="app-sidebar__subtitle" aria-live="polite" v-html="groupedCardsCounter"></p>
-                    <vddl-list
-                        class=""
-                        :list="stack"
-                        :allowed-types="['containerType']"
-                        :external-sources="true">
-                        <vddl-draggable
-                            class=""
-                            v-for="(container, index) in stack"
-                            disable-if="true"
-                            :wrapper="stack"
-                            :type="'containerType'"
-                            effect-allowed="move">
-                            <vddl-list
-                                :class="{ 'card-group__area': true, 'card-group__area--empty': container.list.length <= 1 }"
-                                :list="container.list"
-                                :horizontal="true"
-                                :allowed-types="['itemType']"
-                                :external-sources="true">
-                                <vddl-draggable
-                                    v-for="(item, number) in container.list"
-                                    :key="item.id"
-                                    class=""
-                                    :draggable="item"
-                                    :type="'itemType'"
-                                    :dragstart="handleDragstart"
-                                    :dragend="handleDragend"
-                                    effect-allowed="move"
-                                    :index="number"
-                                    :moved="cardMoved"
-                                    :wrapper="container.list">
-                                    <app-card
-                                        :key="item.id"
-                                        :card="item"
-                                        @alert="showSimpleAlert"
-                                        ></app-card>
-                                </vddl-draggable>
-                            </vddl-list>
-                        </vddl-draggable>
-                    </vddl-list>
-
+                    <div class="app-sidebar__list">
+                        <!-- lista de cartões ainda não agrupados -->
+                        <div
+                            :class="{ 'card-group__area': true, 'card-group__area--empty': !stack[0].list.length }"
+                            v-sortable="cardListOptions('stack')">
+                            <div class="sortable-card" v-for="item in stack[0].list" :key="item.id">
+                                <app-card :card="item" @alert="showSimpleAlert"></app-card>
+                            </div>
+                        </div>
+                    </div>
                 </aside>
                 <main class="app-main">
 
                     <header class="app-stepper">
                         <article :class="{'app-step': true, 'animate': animateStep}" aria-live="polite" @animationend="animateStep = false">
-                            <template v-for="step in activeSteps">
+                            <template v-for="(step, i) in activeSteps" :key="i">
                                 <h2 class="app-step__title" v-for="t in step.title" v-html="t"></h2>
                                 <div class="app-step__text">
                                     <p v-for="t in step.text" v-html="userNameText(t)"></p>
@@ -83,117 +55,74 @@
                         </article>
                     </header>
 
-                    <vddl-list
-                        class="app-groups"
-                        :list="groups"
-                        :allowed-types="['containerType']"
-                        :external-sources="true">
-                        <vddl-draggable
+                    <!-- grupos com cartões, intercalados com espaços vazios para criar grupos novos -->
+                    <div class="app-groups" v-sortable="groupListOptions()">
+                        <div
                             v-for="(group, index) in groups"
-                            :class="group.list.length ? 'card-group' : 'drop-group'"
-                            :disable-if="group.list.length == 0"
                             :key="group.id"
-                            :index="index"
-                            :data-index="index"
-                            :draggable="group"
-                            :dragstart="handleDragstart"
-                            :dragend="handleDragend"
-                            :wrapper="groups"
-                            :type="'containerType'"
-                            :moved="groupMoved"
-                            effect-allowed="move">
-                            <vddl-nodrag class="nodrag">
-                                <vddl-handle
-                                    :handle-left="20"
-                                    :handle-top="20"
-                                    v-if="group.list.length"
-                                    class="card-group__handle">
-                                    <img
-                                    class=""
-                                    src="img/handle.svg" alt="Arrastar grupo" />
-                                </vddl-handle>
-                                <input
-                                    v-if="group.list.length"
-                                    class="card-group__title"
-                                    type="text"
-                                    :name="`title-${group.id}`"
-                                    @focus="$event.target.select()"
-                                    @keyup.enter="$event.target.blur()"
-                                    v-model="group.title"
-                                    :placeholder="texts.cardGroupTitlePlaceholder[0]"
-                                    :aria-label="texts.cardGroupTitlePlaceholder[0]"
-                                    maxlength="80" />
-                                <hr
-                                    v-if="group.list.length"
-                                    class="card-group__hr" />
-                                <header
-                                    v-if="group.list.length"
-                                    class="card-group__divider">
-                                    <p v-for="t in texts.cardTopDivider" v-html="t"></p>
-                                </header>
-                                <vddl-list
-                                    class="card-group__area"
-                                    :list="group.list"
-                                    :horizontal="true"
-                                    :allowed-types="['itemType']"
-                                    :external-sources="true">
-                                    <div
-                                        v-if="!group.list.length"
-                                        class="drop-group__info"
-                                        v-for="t in texts.newCardGroup" v-html="t"></div>
-                                    <vddl-draggable
-                                        v-for="(item, index) in group.list"
-                                        :key="item.id"
-                                        class=""
-                                        :disable-if="group.list.length == 0"
-                                        :draggable="item"
-                                        :dragstart="handleDragstart"
-                                        :dragend="handleDragend"
-                                        :type="'itemType'"
-                                        :moved="cardMoved"
-                                        effect-allowed="move"
-                                        :index="index"
-                                        :wrapper="group.list">
-                                        <app-card
-                                            :key="item.id"
-                                            :card="item"
-                                            @alert="showSimpleAlert"
-                                            ></app-card>
-                                    </vddl-draggable>
-                                </vddl-list>
-                                <footer
-                                    v-if="group.list.length"
-                                    class="card-group__divider">
-                                    <p v-for="t in texts.cardBottomDivider" v-html="t"></p>
-                                </footer>
-                                <button
-                                    v-if="group.list.length"
-                                    type="button"
-                                    @click="deleteGroup(group, index)"
-                                    class="btn-icon card-group__close"
-                                    :aria-label="texts.deleteGroupLabel[0] + (group.title ? ': ' + group.title : '')">
-                                    <img src="img/close-btn.svg" alt="" />
-                                </button>
-                            </vddl-nodrag>
-                        </vddl-draggable>
-                    </vddl-list>
+                            :class="group.list.length ? 'card-group' : 'drop-group'">
+                            <div class="nodrag">
+                                <template v-if="group.list.length">
+                                    <span class="card-group__handle" :title="texts.moveGroupLabel[0]">
+                                        <img src="img/handle.svg" alt="" />
+                                    </span>
+                                    <input
+                                        class="card-group__title"
+                                        type="text"
+                                        :name="`title-${group.id}`"
+                                        @focus="$event.target.select()"
+                                        @keyup.enter="$event.target.blur()"
+                                        v-model="group.title"
+                                        :placeholder="texts.cardGroupTitlePlaceholder[0]"
+                                        :aria-label="texts.cardGroupTitlePlaceholder[0]"
+                                        maxlength="80" />
+                                    <hr class="card-group__hr" />
+                                    <header class="card-group__divider">
+                                        <p v-for="t in texts.cardTopDivider" v-html="t"></p>
+                                    </header>
+                                </template>
+                                <div class="card-group__area" v-sortable="cardListOptions(index)">
+                                    <template v-if="!group.list.length">
+                                        <div class="drop-group__info" v-for="t in texts.newCardGroup" v-html="t"></div>
+                                    </template>
+                                    <div class="sortable-card" v-for="item in group.list" :key="item.id">
+                                        <app-card :card="item" @alert="showSimpleAlert"></app-card>
+                                    </div>
+                                </div>
+                                <template v-if="group.list.length">
+                                    <footer class="card-group__divider">
+                                        <p v-for="t in texts.cardBottomDivider" v-html="t"></p>
+                                    </footer>
+                                    <button
+                                        type="button"
+                                        @click="deleteGroup(group, index)"
+                                        class="btn-icon card-group__close"
+                                        :aria-label="texts.deleteGroupLabel[0] + (group.title ? ': ' + group.title : '')">
+                                        <img src="img/close-btn.svg" alt="" />
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
 
                 </main>
             </section>
         </template>
     </div>
+    </div>
 
-    <!-- Load scripts -->
-    <script src="js/vue.js"></script>
-    <script src="js/vddl.js"></script>
+    <!-- Bibliotecas -->
+    <script src="js/vendor/vue.global.prod.js"></script>
+    <script src="js/vendor/Sortable.min.js"></script>
+    <!-- App -->
     <script src="js/texts/texts.js"></script>
     <script src="js/utils/helpers.js"></script>
+    <script src="js/directives/sortable.js"></script>
     <script src="js/components/app-intro.js"></script>
     <script src="js/components/app-ending.js"></script>
     <script src="js/components/app-card.js"></script>
     <script src="js/components/app-modal.js"></script>
     <script src="js/components/app.js"></script>
-    <script src="js/DragDropTouch.js"></script>
 </body>
 
 </html>

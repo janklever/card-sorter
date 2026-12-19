@@ -1,4 +1,5 @@
-Vue.component('app-modal', {
+window.AppComponents["app-modal"] = {
+    emits: ["close", "refresh"],
     props: {
         alert: {
             type: Object
@@ -20,7 +21,7 @@ Vue.component('app-modal', {
             (first || this.$refs.dialog).focus();
         });
     },
-    beforeDestroy: function () {
+    beforeUnmount: function () {
         document.removeEventListener("keydown", this.onKeydown);
         // devolve o foco para onde estava antes de abrir
         if (this.previousFocus && document.contains(this.previousFocus)) this.previousFocus.focus();
@@ -68,4 +69,4 @@ Vue.component('app-modal', {
             </article>
         </section>
     `,
-});
+};

@@ -1,6 +1,8 @@
-var app = new Vue({
-    el: '#app',
-    data: {
+// ids estáveis para os grupos (as chaves do v-for dependem disso)
+let groupUid = 100;
+
+const app = Vue.createApp({
+    data: () => ({
         texts: window.texts,
         alert: {
             open: false,
@@ -22,6 +24,7 @@ var app = new Vue({
         completed: false,
         SCRIPT_URL: null,
         dragging: false,
+        draggingGroup: false,
         stack: [
             {
                 list: [
@@ -80,7 +83,7 @@ var app = new Vue({
         ],
 
         animateStep: true,
-    },
+    }),
     created: function(){
         const scriptId = this.getParameterByName("gs");
         // aceita só IDs válidos de implantação do Apps Script
@@ -299,21 +302,27 @@ var app = new Vue({
                 this.loading = false;
             }
         },
-        // drag library by vddl-draggable (thanks hejianxian!)
-        // http://hejx.space/vddl/#/component/vddl-draggable
-        // https://github.com/hejianxian/vddl/blob/master/example/src/views/horizontal.vue
-        handleDragstart() {
-            this.dragging = true;
+        // Opções do v-sortable para uma lista de cartões.
+        // key = "stack" (barra lateral) ou o índice do grupo em this.groups
+        cardListOptions: function(key) {
+            return {
+                key: key,
+                options: { group: "cards", draggable: ".sortable-card" },
+                onStart: () => { this.dragging = true; },
+                onEnd: (move) => { this.dragging = false; this.moveCard(move); },
+            };
         },
-        handleDragend() {
-            this.dragging = false;
+        // Opções do v-sortable para reordenar os grupos pela alça
+        groupListOptions: function() {
+            return {
+                key: "groups",
+                options: { group: "groups", draggable: ".card-group", handle: ".card-group__handle" },
+                onStart: () => { this.draggingGroup = true; },
+                onEnd: (move) => { this.draggingGroup = false; this.moveGroup(move); },
+            };
         },
-        clearClasses: function(){
-            // prevents vddl bugs while moving cards
-            let sel = document.querySelectorAll(".vddl-dragging.vddl-dragging-source");
-            for(let i = 0; i < sel.length - 1; i++){
-                sel[i].classList.remove("vddl-dragging","vddl-dragging-source")
-            }
+        getListByKey: function(key) {
+            return key === "stack" ? this.stack[0].list : this.groups[key].list;
         },
         getCardGroups: function(_list){
             const list = _list || this.groups;
@@ -322,41 +331,36 @@ var app = new Vue({
         getGroupGaps: function(list) {
             // prepare for applying gaps
             let rawGroups = this.getCardGroups(list);
-            let id = 1;
             // first item is a gap
-            let groups = [ { id: id, list: [] } ];
+            const groups = [ { id: "gap-0", list: [] } ];
             // add groups and gaps after
             rawGroups.forEach((gg, index) => {
-                id += 1;
-                let g = { id: id, list: gg.list.splice(0), title: gg.title || "" }
-                id += 1;
-                let gap = { id: id, list: [] };
-                groups.push(g);
-                groups.push(gap);
+                // grupos mantêm o id; um espaço vazio que recebeu cartões ganha id novo
+                const id = typeof gg.id === "number" ? gg.id : ++groupUid;
+                groups.push({ id: id, list: gg.list.splice(0), title: gg.title || "" });
+                groups.push({ id: `gap-${index + 1}`, list: [] });
             });
             return groups;
         },
-        groupMoved: function (item) {
-            // remove dragged item at index
-            let { index, list } = item;
-            let _list = JSON.parse(JSON.stringify(list));
-            _list.splice(index, 1);
-
-            // apply gaps if card sorting is of type="open"
-            if(this.activityType=="open"){
-                this.groups = this.getGroupGaps(_list);
-            }
-            this.clearClasses();
+        moveGroup: function({ oldIndex, newIndex }) {
+            if (oldIndex === newIndex || oldIndex == null || newIndex == null) return;
+            const groups = this.cardGroups.slice();
+            const [moved] = groups.splice(oldIndex, 1);
+            groups.splice(newIndex, 0, moved);
+            this.groups = this.getGroupGaps(groups);
         },
-        cardMoved: function(item){
-            let { index, list } = item;
-            list.splice(index, 1);
+        moveCard: function({ from, to, oldIndex, newIndex }) {
+            if (from === to && oldIndex === newIndex) return;
+            if (oldIndex == null || newIndex == null) return;
+            const source = this.getListByKey(from);
+            const target = this.getListByKey(to);
+            const [card] = source.splice(oldIndex, 1);
+            target.splice(newIndex, 0, card);
 
             // apply gaps if card sorting is of type="open"
-            if(this.activityType=="open"){
+            if (this.activityType == "open") {
                 this.groups = this.getGroupGaps(this.groups);
             }
-            this.clearClasses();
         },
         deleteGroup: function(group, index) {
             // get items from the list and push them to original list (sidebar)
@@ -367,4 +371,8 @@ var app = new Vue({
             this.groups = this.getGroupGaps();
         },
     }
-})
+});
+
+Object.entries(window.AppComponents).forEach(([name, component]) => app.component(name, component));
+app.directive("sortable", window.AppDirectives.sortable);
+app.mount("#app");

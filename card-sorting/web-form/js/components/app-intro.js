@@ -1,4 +1,5 @@
-Vue.component('app-intro', {
+window.AppComponents["app-intro"] = {
+    emits: ["connect"],
     props: {
         loading: {
             default: false,
@@ -42,4 +43,4 @@ Vue.component('app-intro', {
             </footer>
         </main>
     `,
-});
+};

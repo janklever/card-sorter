@@ -19,8 +19,8 @@
     box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
     border-color: var(--color-text-bg-dark);
 }
-    .vddl-dragging .card-group__close,
-    .vddl-dragover .card-group__close { display: none; }
+    .dragging .card-group__close,
+    .dragging-group .card-group__close { display: none; }
     .card-group__close {
         background: transparent;
         border: none;
@@ -145,7 +145,7 @@
     position: relative;
 }
 /* drop-groups hidden when moving groups */
-.app-groups.vddl-dragover > .drop-group {
+.dragging-group .app-groups > .drop-group {
     opacity: 0;
     pointer-events: none;
 }
@@ -181,10 +181,10 @@
         opacity: 0;
         transition: padding 500ms, transform 500ms, opacity 500ms;
     }
-    .app-groups.vddl-dragover .drop-group__info {
+    .dragging-group .drop-group__info {
         transition-delay: 1s;
     }
-    .vddl-dragover .drop-group__info {
+    .drop-group .card-group__area:has(.sortable-ghost) .drop-group__info {
         background-color: var(--color-background);
         transform: scale(1);
         padding: 20px;
@@ -209,11 +209,13 @@
         min-width: 0;
         transition: width 500ms;
     }
-    .app-groups.vddl-dragover .drop-group:last-child {
+    .dragging-group .app-groups .drop-group:last-child {
         opacity: 0 !important;
     }
-    .drop-group .vddl-dragover.card-group__area {
-        width: calc(var(--spacing)*12);
+    /* o espaço vazio abre quando um cartão passa por cima */
+    .drop-group .card-group__area:has(.sortable-ghost) {
+        width: calc(var(--card-width) + var(--spacing)*2);
+        padding: 0 var(--spacing);
     }
     .drop-group .card-group__area:before { display: none; }
-    .drop-group .vddl-placeholder { display: none !important; }
+    .drop-group .card-group__area:has(.sortable-ghost) .drop-group__info { display: none; }

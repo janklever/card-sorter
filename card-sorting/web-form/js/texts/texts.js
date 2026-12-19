@@ -9,11 +9,8 @@ var texts = {
         `Para começar, como posso te chamar?`,
     ],
     start: [`Iniciar`],
+    loading: [`Carregando...`],
     nameInputPlaceholder: [`Digite seu nome`],
-    // googleConnectPlaceholder: [`Aguarde...`],
-    googleAuthConnect: [ `Conectar com Google` ],
-    googleAuthConnectAs: [ `Continuar como` ],
-    googleAuthDisconnect: [ `Desconectar` ],
     sidebarTitle: [`Cartões`],
     sidebarSubtitle: [`%n de %n cartões agrupados.`],
 
@@ -21,6 +18,8 @@ var texts = {
     cardTopDivider: [`<strong>Topo</strong>: mais relevante`],
     cardBottomDivider: [`<strong>Fundo</strong>: menos relevante`],
     cardGroupTitlePlaceholder: [`Dê um nome ao grupo`],
+    deleteGroupLabel: [`Desfazer grupo`],
+    cardInfoLabel: [`Mais informações`],
 
     steps: [
         {
@@ -69,8 +68,6 @@ var texts = {
     infoButton: [ `Instruções` ],
     finishButton: [ `Finalizar` ],
     resetButton: [ `Reiniciar` ],
-
-    anonymousLabel: [ `Anônimo` ],
 
     alerts: {
         generic: {

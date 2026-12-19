@@ -1,2 +1,16 @@
+# R / RStudio
 **/.Rhistory
+**/.RData
+**/.Rproj.user/
+**/rsconnect/
 
+# Node
+node_modules/
+
+# Python (testes)
+__pycache__/
+.venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
